@@ -42,3 +42,15 @@ function makeEmbeddings(provider: Provider) {
 }
 
 //Vectore store
+let store: MemoryVectorStore | null = null;
+let currentSetProvider: Provider | null = null;
+
+export function getVectoreStore(): MemoryVectorStore {
+  const provider = getProvider();
+  if (store && currentSetProvider === provider) {
+    return store;
+  }
+  store = new MemoryVectorStore(makeEmbeddings(provider));
+  currentSetProvider = provider;
+  return store;
+}
