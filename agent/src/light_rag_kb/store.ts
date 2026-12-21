@@ -1,4 +1,5 @@
 import { TaskType } from "@google/generative-ai";
+import { Document } from "@langchain/core/documents";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
@@ -53,4 +54,16 @@ export function getVectoreStore(): MemoryVectorStore {
   store = new MemoryVectorStore(makeEmbeddings(provider));
   currentSetProvider = provider;
   return store;
+}
+
+export async function addChunks(docs: Document[]): Promise<number> {
+  if (!Array.isArray(docs) || docs.length === 0) return 0;
+  const store = getVectoreStore();
+  await store.addDocuments(docs);
+  return docs.length;
+}
+
+export function resetStore() {
+  store = null;
+  currentSetProvider = null;
 }
