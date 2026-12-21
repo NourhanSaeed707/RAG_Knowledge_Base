@@ -28,8 +28,11 @@ export function chunkText(text: string, source: string): Document[] {
   while (start < clean.length) {
     //We calculate where the current chunk should end.
     const end = Math.min(clean.length, start + CHUNK_SIZE);
+    //Extract the chunk. extract part of the original text.
     const slice = clean.slice(start, end).trim();
+    //Check that the chunk isn't empty. If the extracted chunk contains characters, we store it.
     if (slice.length > 0) {
+    //We create a new LangChain Document and push it into our docs array.
       docs.push(
         new Document({
           pageContent: slice,
@@ -39,9 +42,9 @@ export function chunkText(text: string, source: string): Document[] {
           },
         }),
       );
-      chunkId += 1;
+      chunkId += 1; //Increment chunkId. It increases by 1.
     }
-    start += step;
+    start += step; //The next starting position, This is where overlap happens.
   }
   return docs;
 }
