@@ -1,3 +1,4 @@
+//This file is responsible for creating and managing the Vectore store where we save our document chunks and their embeddings.
 import { TaskType } from "@google/generative-ai";
 import { Document } from "@langchain/core/documents";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
