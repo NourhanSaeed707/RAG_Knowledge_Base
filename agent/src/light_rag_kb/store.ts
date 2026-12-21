@@ -1,6 +1,7 @@
 import { TaskType } from "@google/generative-ai";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { OpenAIEmbeddings } from "@langchain/openai";
+import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
 type Provider = "openai" | "google";
 
@@ -33,3 +34,11 @@ function makeGoogleEmbeddings() {
     taskType: TaskType.RETRIEVAL_DOCUMENT,
   });
 }
+
+function makeEmbeddings(provider: Provider) {
+  return provider === "google"
+    ? makeGoogleEmbeddings()
+    : makeOpenAiEmbeddings();
+}
+
+//Vectore store
