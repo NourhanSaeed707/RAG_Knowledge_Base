@@ -40,7 +40,7 @@ async function buildFinalAnswerFromLLM(query: string, context: string) {
         "If the answer is not found in the current context, say so briefly",
         "Be concise (4 - 5 sentences), neutral, and avoid any marketing info.",
         "Do not fabricate sources or cite anything that is not in the context",
-      ].join("\n")
+      ].join("\n"),
     ),
 
     new HumanMessage(
@@ -49,7 +49,7 @@ async function buildFinalAnswerFromLLM(query: string, context: string) {
         "",
         "Context: (quoted chunks) ->",
         context || "no relevant context",
-      ].join("\n")
+      ].join("\n"),
     ),
   ]);
 
@@ -90,4 +90,15 @@ export async function askKB(query: string, k = 4): Promise<KBAskResult> {
   const scores = pairs.map(([_, score]) => Number(score) || 0);
   const context = buildContext(chunks);
   const answer = await buildFinalAnswerFromLLM(validateCurrentQuery, context);
+  const sources: KBSource[] = chunks.map((c) => ({
+    source: String(c.meta?.source ?? "unknown"),
+    chunkId: Number(c.meta?.chunkId) ?? 0,
+  }));
+
+  const confidence = buildConfidence(scores);
+  return {
+    answer,
+    sources,
+    confidence,
+  };
 }
