@@ -17,6 +17,9 @@ export type KBAskResult = {
   confidence: number; // 0 - 1
 };
 
+//This function receives the chunks we retrieved from the Vector Store.
+//text: The actual text inside the chunk.
+//meta: Additional information, such as the document name and chunk ID.
 function buildContext(chunks: { text: string; meta: any }[]) {
   return chunks
     .map(({ text, meta }, i) =>
