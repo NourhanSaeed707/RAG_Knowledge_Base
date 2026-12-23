@@ -19,5 +19,10 @@ export async function askKB(query: string, k = 4): Promise<KBAskResult> {
   }
   const store = getVectoreStore();
   const embedQuery = await store.embeddings.embedQuery(validateCurrentQuery);
+  //pairs looks like this below
+  //[
+  // [Document {pagecontent, metadat}], [Document {pagecontent, metadata}]
+  //]
   const pairs = await store.similaritySearchVectorWithScore(embedQuery, k);
+  const scores = pairs.map(([_, score]) => Number(score) || 0);
 }
