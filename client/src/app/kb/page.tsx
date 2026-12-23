@@ -35,6 +35,7 @@ export default function LightRagKB() {
   const [question, setQuestion] = useState("");
   const [topK, setTopK] = useState(2);
   const [askLoading, setAskLoading] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
   const [time, setTime] = useState<number | null>(null);
 
   const [answerData, setAnswerData] = useState<AskResponse | null>(null);
@@ -75,6 +76,7 @@ export default function LightRagKB() {
   async function handleAskQuerySubmit(event: FormEvent) {
     event.preventDefault();
     setAskLoading(true);
+    setAskError(null);
     setAnswerData(null);
     setTime(null);
 
@@ -94,12 +96,13 @@ export default function LightRagKB() {
 
       const json: AskResponse | { error: string } = await res.json();
       if (!res.ok) {
-        throw new Error("Ask failed");
+        setAskError("error" in json ? json.error : "Ask failed.");
+        return;
       }
 
       setAnswerData(json as AskResponse);
     } catch (e) {
-      console.log(e);
+      setAskError(e instanceof Error ? e.message : "Ask request failed.");
     } finally {
       setTime(Math.round(performance.now() - time));
       setAskLoading(false);
@@ -195,7 +198,7 @@ export default function LightRagKB() {
                   className="text-sm"
                   value={topK}
                   onChange={(event) =>
-                    setTopK(parseInt(event.target.value || "2", 5))
+                    setTopK(parseInt(event.target.value || "2", 10))
                   }
                 />
               </div>
@@ -205,6 +208,11 @@ export default function LightRagKB() {
                 </Button>
               </div>
             </form>
+            {askError && (
+              <p className="text-sm text-red-500" role="alert">
+                {askError}
+              </p>
+            )}
             {answerData && (
               <div className="flex flex-col gap-4 pt-5">
                 <div className="rounded-md border bg-muted/30 p-3 text-sm leading-relaxed whitespace-pre-wrap">

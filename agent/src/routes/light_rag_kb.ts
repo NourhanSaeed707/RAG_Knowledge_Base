@@ -41,8 +41,15 @@ const AskBody = z.object({
 type AskBodyT = z.infer<typeof AskBody>;
 
 kbRouter.post("/ask", async (req, res) => {
+  const parsedBody = AskBody.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({
+      error: parsedBody.error.issues[0]?.message ?? "Invalid request body",
+    });
+  }
+
   try {
-    const body = AskBody.parse(req.body) as AskBodyT;
+    const body = parsedBody.data as AskBodyT;
 
     const result = await askKB(body.query, body.k ?? 2);
 
@@ -52,6 +59,7 @@ kbRouter.post("/ask", async (req, res) => {
       confidence: result.confidence,
     });
   } catch (e) {
-    res.status(400).json({ error: "Some error occured while ingesting" });
+    console.error("KB ask failed:", e);
+    return res.status(500).json({ error: "Unable to answer this question." });
   }
 });

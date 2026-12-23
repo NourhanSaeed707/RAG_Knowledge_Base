@@ -30,11 +30,28 @@ function makeGoogleEmbeddings() {
   if (!key) {
     throw new Error("Google api key is missing.");
   }
-  return new GoogleGenerativeAIEmbeddings({
-    apiKey: key,
-    model: "gemini-embeddings-001",
-    taskType: TaskType.RETRIEVAL_DOCUMENT,
-  });
+  return new GoogleRagEmbeddings(key);
+}
+
+class GoogleRagEmbeddings extends GoogleGenerativeAIEmbeddings {
+  private readonly queryEmbeddings: GoogleGenerativeAIEmbeddings;
+
+  constructor(apiKey: string) {
+    super({
+      apiKey,
+      model: "gemini-embedding-001",
+      taskType: TaskType.RETRIEVAL_DOCUMENT,
+    });
+    this.queryEmbeddings = new GoogleGenerativeAIEmbeddings({
+      apiKey,
+      model: "gemini-embedding-001",
+      taskType: TaskType.RETRIEVAL_QUERY,
+    });
+  }
+
+  override embedQuery(query: string): Promise<number[]> {
+    return this.queryEmbeddings.embedQuery(query);
+  }
 }
 
 function makeEmbeddings(provider: Provider) {
@@ -60,7 +77,22 @@ export function getVectoreStore(): MemoryVectorStore {
 export async function addChunks(docs: Document[]): Promise<number> {
   if (!Array.isArray(docs) || docs.length === 0) return 0;
   const store = getVectoreStore();
-  await store.addDocuments(docs);
+  const vectors = await store.embeddings.embedDocuments(
+    docs.map((doc) => doc.pageContent),
+  );
+  const dimensions = vectors[0]?.length;
+  if (
+    vectors.length !== docs.length ||
+    !dimensions ||
+    vectors.some(
+      (vector) =>
+        vector.length !== dimensions ||
+        vector.some((value) => !Number.isFinite(value)),
+    )
+  ) {
+    throw new Error("Embedding generation returned invalid vectors.");
+  }
+  await store.addVectors(vectors, docs);
   return docs.length;
 }
 
