@@ -1,4 +1,4 @@
-# Light RAG – Knowledge Base & AI Search Agent
+# 🤖 Light RAG – Knowledge Base & AI Search Agent
 
 A lightweight Retrieval-Augmented Generation (RAG) application built with **TypeScript, Node.js, Express, LangChain, and Next.js**.
 
